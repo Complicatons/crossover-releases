@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Crossover
+Comment=Mouse & keyboard sharing over LAN (software KVM)
+Comment[en_US]=Mouse & keyboard sharing over LAN (software KVM)
+Exec=crossover-ui
+Icon=crossover-ui
+Categories=Utility;Network;
+Keywords=crossover;kvm;mouse;keyboard;lan;input;
+StartupNotify=true
+Terminal=false
+StartupWMClass=crossover-ui

@@ -1,0 +1,67 @@
+[package]
+name = "crossover-ui"
+description = "Crossover egui frontend: dark UI + daemon lifecycle for LAN input sharing"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+
+[dependencies]
+eframe = { version = "0.37.0", default-features = false, features = [
+    # glow (OpenGL) renderer: avoids wgpu/windows-rs build issues on the
+    # current Windows toolchain and keeps the binary lean.
+    "glow",
+    "accesskit",
+    "clipboard",
+    "default_fonts",
+    "links",
+    "system_fonts",
+    # Linux display backends for winit
+    "wayland",
+    "x11",
+] }
+tray-icon = { version = "0.27.0", default-features = false, features = [
+    # KSNI backend on Linux/BSD: no GTK/libappindicator system libraries,
+    # works alongside egui without pulling a second GUI stack.
+    "ksni",
+    # Native common-controls-v6 menu rendering on Windows.
+    "muda-common-controls-v6",
+] }
+lan-mouse-ipc = { path = "../lan-mouse-ipc", version = "0.3.0" }
+input-event = { path = "../input-event", version = "0.4.0" }
+# native file picker for the "send file" button (Windows IFileDialog,
+# GTK on Linux, portals elsewhere); opened on a worker thread so the
+# egui frame never blocks
+rfd = "0.15"
+async-channel = "2.1"
+futures = "0.3.28"
+log = "0.4.20"
+env_logger = "0.11.3"
+toml = "0.8"
+tokio = { version = "1.32.0", features = [
+    "io-util",
+    "macros",
+    "net",
+    "rt",
+    "sync",
+    "time",
+] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2.148"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = "5.19"
+
+# MessageBoxW for the single-instance port-conflict startup error.
+# Version range kept compatible with tray-icon's windows-sys requirement
+# so cargo resolves a single copy.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_Foundation",
+    "Win32_System_Console",
+    "Win32_UI_Shell",
+] }
+
+[build-dependencies]
+winresource = "0.1.34"

@@ -1,0 +1,17 @@
+# Crossover creates an empty config automatically on first run.
+# Uncomment and customize only the entries you need.
+
+# port = 4242
+# release_bind = ["KeyScrollLock"]
+
+# [authorized_fingerprints]
+# "<peer certificate fingerprint>" = "Example laptop"
+
+# [[clients]]
+# position = "right"
+# hostname = "example-laptop"
+# ips = ["192.0.2.2"]
+# activate_on_startup = true
+# port = 4242
+# enter_hook = "notify-send 'entered example laptop'"
+# leave_hook = "notify-send 'left example laptop'"

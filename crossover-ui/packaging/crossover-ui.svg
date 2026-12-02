@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Crossover</title>
+  <rect x="4" y="4" width="120" height="120" rx="24" fill="#16161a"/>
+  <rect x="4" y="4" width="120" height="120" rx="24" fill="none" stroke="#26262e" stroke-width="2"/>
+  <!-- crossover mark: two arrows crossing between two screens -->
+  <rect x="14" y="40" width="26" height="48" rx="4" fill="#0d0d0f" stroke="#8a8a93" stroke-width="2"/>
+  <rect x="88" y="40" width="26" height="48" rx="4" fill="#0d0d0f" stroke="#8a8a93" stroke-width="2"/>
+  <g stroke="#00c8a0" stroke-width="7" stroke-linecap="round" fill="none">
+    <path d="M46 74 L82 54"/>
+    <path d="M46 54 L82 74"/>
+  </g>
+  <path d="M74 46 L84 54 L72 60" fill="none" stroke="#00c8a0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M54 82 L44 74 L56 68" fill="none" stroke="#00c8a0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

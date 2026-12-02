@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <assemblyIdentity version="0.1.0.0" processorArchitecture="*" name="Crossover.daemon" type="win32"/>
+  <description>Crossover daemon: mouse and keyboard sharing over LAN</description>
+
+  <!-- The daemon must never require elevation: it is a user-privilege
+       process by design (the CVE-2026-41477 service-mode class is
+       deliberately avoided; the secure desktop is never impersonated). -->
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+    <security>
+      <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
+        <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+
+  <!-- PerMonitorV2 DPI awareness (upstream ledger item 6, the IL
+       #1952/#94/#206 bottom-right-stuck class): without it the
+       process is DPI-virtualized and the low-level hook's
+       MSLLHOOKSTRUCT.pt coordinates are SCALED — they no longer match
+       the physical-pixel display rectangles from EnumDisplaySettingsW,
+       so barrier geometry is wrong on mixed-DPI and >100% scaled
+       setups. -->
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">
+      <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true/pm</dpiAware>
+      <dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2</dpiAwareness>
+    </windowsSettings>
+  </application>
+
+  <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
+    <application>
+      <!-- Windows 10 and Windows 11 -->
+      <supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}"/>
+      <!-- Windows 8.1 -->
+      <supportedOS Id="{1f676c76-80e1-4239-95bb-83d0f6d0da78}"/>
+    </application>
+  </compatibility>
+</assembly>

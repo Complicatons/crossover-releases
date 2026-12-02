@@ -1,0 +1,160 @@
+[workspace]
+members = [
+    "input-capture",
+    "input-emulation",
+    "input-event",
+    "lan-mouse-ipc",
+    "lan-mouse-cli",
+    "lan-mouse-gtk",
+    "crossover-ui",
+    "lan-mouse-proto",
+]
+
+[package]
+name = "crossover"
+description = "Crossover — reliability-first software KVM: mouse & keyboard sharing over LAN (fork of Lan Mouse)"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/Complicatons/crossover-releases"
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+strip = true
+
+[build-dependencies]
+shadow-rs = "1.2.0"
+# Windows manifest embedding (PerMonitorV2 DPI awareness + asInvoker)
+winresource = "0.1.34"
+
+[dependencies]
+input-event = { path = "input-event", version = "0.4.0" }
+input-emulation = { path = "input-emulation", version = "0.4.0", default-features = false }
+input-capture = { path = "input-capture", version = "0.4.0", default-features = false }
+lan-mouse-cli = { path = "lan-mouse-cli", version = "0.3.0" }
+lan-mouse-gtk = { path = "lan-mouse-gtk", version = "0.3.0", optional = true }
+lan-mouse-ipc = { path = "lan-mouse-ipc", version = "0.3.0" }
+lan-mouse-proto = { path = "lan-mouse-proto", version = "0.3.0" }
+crossover-ui = { path = "crossover-ui", version = "0.1.0", optional = true }
+shadow-rs = { version = "1.2.0", features = ["metadata"] }
+
+toml = "0.8"
+toml_edit = { version = "0.22", features = ["serde"] }
+serde = { version = "1.0", features = ["derive"] }
+log = "0.4.20"
+env_logger = "0.11.3"
+serde_json = "1.0.107"
+tokio = { version = "1.32.0", features = [
+    "fs",
+    "io-util",
+    "io-std",
+    "macros",
+    "net",
+    "process",
+    "rt",
+    "signal",
+    "sync",
+    "time",
+] }
+futures = "0.3.28"
+clap = { version = "4.4.11", features = ["derive"] }
+slab = "0.4.9"
+thiserror = "2.0.0"
+tokio-util = "0.7.11"
+local-channel = "0.1.5"
+rustls = { version = "0.23.12", default-features = false, features = [
+    "std",
+    "ring",
+] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring"] }
+async-trait = "0.1"
+rcgen = "0.13.1"
+sha2 = "0.10.8"
+notify = "8.2.0"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2.148"
+
+# X11 clipboard backend (works through XWayland on Wayland compositors).
+# x11rb is pure Rust — no pkg-config probing needed.
+[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
+x11-clipboard = { version = "0.9", optional = true }
+
+# Windows clipboard backend.
+[target.'cfg(windows)'.dependencies]
+clipboard-win = "5"
+
+[features]
+default = [
+    "crossover-ui",
+    "layer_shell_capture",
+    "x11_capture",
+    "libei_capture",
+    "wlroots_emulation",
+    "libei_emulation",
+    "rdp_emulation",
+    "x11_emulation",
+    "x11_clipboard",
+]
+gtk = ["dep:lan-mouse-gtk"]
+crossover-ui = ["dep:crossover-ui"]
+x11_clipboard = ["dep:x11-clipboard"]
+layer_shell_capture = ["input-capture/layer_shell"]
+x11_capture = ["input-capture/x11"]
+libei_capture = ["input-event/libei", "input-capture/libei"]
+libei_emulation = ["input-event/libei", "input-emulation/libei"]
+wlroots_emulation = ["input-emulation/wlroots"]
+x11_emulation = ["input-emulation/x11"]
+rdp_emulation = ["input-emulation/remote_desktop_portal"]
+
+[package.metadata.bundle]
+name = "Lan Mouse"
+icon = ["target/icon.icns", "lan-mouse-gtk/resources/de.feschber.LanMouse.svg"]
+identifier = "de.feschber.LanMouse"
+deb_depends = [ "libadwaita-1-0" ]
+resources = ["target/menubar-template.png"]
+
+# cargo-deb: `cargo install cargo-deb && cargo deb` (user-space; the
+# binaries must be built for the host, i.e. on Linux).
+[package.metadata.deb]
+maintainer = "Crossover project <Complicatons@users.noreply.github.com>"
+copyright = "2026, Crossover contributors; upstream Lan Mouse by feschber"
+license-file = "LICENSE"
+extended-description = """\
+Crossover is a reliability-first software KVM: share mouse and keyboard \
+across machines over the local network, with TCP+TLS transport, mutual \
+peer authentication by certificate fingerprint, reconnect-with-backoff \
+transport policy, clipboard and file transfer, and X11/Wayland/Windows \
+input capture and emulation backends.
+.
+This package installs both the windowless daemon (`crossover`) and the \
+graphical frontend (`crossover-ui`) plus a freedesktop launcher entry, \
+so "Crossover" appears in the applications menu. Nothing autostarts: \
+launch Crossover from the menu when you want it.
+.
+Windows peers: allow inbound TCP 4242 for the daemon (the Windows \
+installer adds the rule). VPN users: enable LAN sharing.
+"""
+section = "x11"
+priority = "optional"
+# $auto = dpkg-shlibdeps over the built binaries; the explicit entries
+# cover dlopen()-ed libraries that never show up as DT_NEEDED.
+depends = "$auto, libxkbcommon0, libfontconfig1"
+# X11 capture/emulation link libX11/libXi/libXtst via the `x11` crate at
+# build time; dpkg-shlibdeps turns the runtime NEEDEDs into Depends.
+maintainer-scripts = "packaging/linux"
+
+# windowless daemon + UI binary; freedesktop launcher entry + icon for
+# menu discoverability; firewalld service definition (Kali et al.)
+assets = [
+    ["target/release/crossover", "/usr/bin/crossover", "755"],
+    ["target/release/crossover-ui", "/usr/bin/crossover-ui", "755"],
+    ["crossover-ui/packaging/crossover-ui.desktop", "/usr/share/applications/crossover.desktop", "644"],
+    ["crossover-ui/packaging/crossover-ui.svg", "/usr/share/icons/hicolor/scalable/apps/crossover-ui.svg", "644"],
+    ["firewall/crossover.xml", "/usr/lib/firewalld/services/crossover.xml", "644"],
+]
+
+[package.metadata.bundle.osx]
+info_plist_exts = ["build-aux/macos-lsui-element.plist"]
+

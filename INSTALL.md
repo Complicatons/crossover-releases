@@ -3,11 +3,11 @@
 ## Windows
 
 ### Option A — Installer (recommended)
-1. Download `Crossover-Setup.exe` from the [Releases](https://github.com/Complicatons/crossover-releases/releases) page.
+1. Download `Crossover-Setup-1.0.0.exe` from the [Releases](https://github.com/Complicatons/crossover-releases/releases) page.
 2. Run it (Windows SmartScreen may ask — *More info → Run anyway*; the binary is unsigned for now).
 3. The installer sets up:
    - the **Crossover** daemon and **Crossover** UI in `%ProgramFiles%\Crossover`
-   - a Start Menu shortcut
+   - a Start Menu shortcut and an optional shortcut on your Desktop
    - the Windows Firewall rule for the sharing port (TCP 4242)
    - nothing autostarts — start Crossover from the Start Menu when you want it.
 
@@ -45,6 +45,10 @@ Notes:
 - First contact shows the peer's **SHA-256 fingerprint** — verify it matches the one
   displayed on the other machine, then approve. Unauthorized devices are rejected.
 - Approve/revoke peers any time from the UI.
+
+## Notification area
+
+Closing the window with X keeps sharing active when a system tray is available. Open Crossover again from the tray, or choose **Quit Crossover** to exit and stop sharing.
 
 ## Troubleshooting
 
